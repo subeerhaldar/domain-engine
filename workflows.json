@@ -1,0 +1,29 @@
+[
+    {
+        "Name": "Onboarding",
+        "TriggerKeywords": [
+            "onboard",
+            "new tenant",
+            "setup client"
+        ],
+        "Steps": [
+            "ProvisionSchema",
+            "ApplyDefaultRules",
+            "AuditLog",
+            "SendEmail"
+        ]
+    },
+    {
+        "Name": "BillingSetup",
+        "TriggerKeywords": [
+            "billing",
+            "invoice",
+            "payment"
+        ],
+        "Steps": [
+            "ProvisionSchema",
+            "SetupPaymentGateway",
+            "SendEmail"
+        ]
+    }
+]

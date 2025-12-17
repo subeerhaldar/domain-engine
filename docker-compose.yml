@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  domain-engine:
+    build: .
+    volumes:
+      - ./sample-finance.json:/app/sample-finance.json
+      - ./tenants.json:/app/tenants.json
+      - ./workflows.json:/app/workflows.json
+      - ./output.sql:/app/output.sql
+    command: ["sample-finance.json"]
+    depends_on:
+      - sql-server
+
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+    ports:
+      - "1433:1433"

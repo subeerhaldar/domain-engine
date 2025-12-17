@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Config Editor</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --text-color: #e0e0e0;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { color: var(--primary-color); }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--surface-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background-color: #333;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 4px;
+        }
+        button {
+            background-color: var(--primary-color);
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:hover { opacity: 0.9; }
+        .entity-card {
+            background-color: #2c2c2c;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 4px solid var(--primary-color);
+        }
+        .field-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .secondary-btn {
+            background-color: #444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Domain Config Editor</h1>
+    
+    <div class="container">
+        <div class="form-group">
+            <label>Domain Name</label>
+            <input type="text" id="domainName" placeholder="e.g. Finance">
+        </div>
+
+        <h3>Entities</h3>
+        <div id="entitiesList"></div>
+
+        <button onclick="addEntity()" class="secondary-btn">+ Add Entity</button>
+        
+        <hr style="border-color: #333; margin: 20px 0;">
+        
+        <button onclick="exportConfig()">Download domain.json</button>
+    </div>
+
+    <script>
+        let entities = [];
+
+        function renderEntities() {
+            const list = document.getElementById('entitiesList');
+            list.innerHTML = '';
+            
+            entities.forEach((entity, index) => {
+                const card = document.createElement('div');
+                card.className = 'entity-card';
+                
+                let fieldsHtml = '';
+                entity.fields.forEach((field, fIndex) => {
+                    fieldsHtml += `
+                        <div class="field-row">
+                            <input type="text" value="${field.name}" onchange="updateField(${index}, ${fIndex}, 'name', this.value)" placeholder="Field Name">
+                            <select onchange="updateField(${index}, ${fIndex}, 'type', this.value)">
+                                <option value="Guid" ${field.type === 'Guid' ? 'selected' : ''}>Guid</option>
+                                <option value="String" ${field.type === 'String' ? 'selected' : ''}>String</option>
+                                <option value="Decimal" ${field.type === 'Decimal' ? 'selected' : ''}>Decimal</option>
+                                <option value="Bool" ${field.type === 'Bool' ? 'selected' : ''}>Bool</option>
+                                <option value="DateTime" ${field.type === 'DateTime' ? 'selected' : ''}>DateTime</option>
+                            </select>
+                            <label><input type="checkbox" onchange="updateField(${index}, ${fIndex}, 'isPrimaryKey', this.checked)" ${field.isPrimaryKey ? 'checked' : ''}> PK</label>
+                            <button class="secondary-btn" style="padding: 5px; margin:0;" onclick="removeField(${index}, ${fIndex})">x</button>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="form-group">
+                        <label>Entity Name</label>
+                        <input type="text" value="${entity.name}" onchange="updateEntity(${index}, 'name', this.value)">
+                    </div>
+                    <label>Fields</label>
+                    ${fieldsHtml}
+                    <button class="secondary-btn" style="font-size: 0.8em;" onclick="addField(${index})">+ Add Field</button>
+                    <button class="secondary-btn" style="font-size: 0.8em; background-color: #cf6679;" onclick="removeEntity(${index})">Remove Entity</button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function addEntity() {
+            entities.push({ name: 'NewEntity', fields: [] });
+            renderEntities();
+        }
+
+        function updateEntity(index, key, value) {
+            entities[index][key] = value;
+        }
+
+        function removeEntity(index) {
+            entities.splice(index, 1);
+            renderEntities();
+        }
+
+        function addField(entityIndex) {
+            entities[entityIndex].fields.push({ name: 'Id', type: 'Guid', isPrimaryKey: false });
+            renderEntities();
+        }
+
+        function updateField(eIndex, fIndex, key, value) {
+            entities[eIndex].fields[fIndex][key] = value;
+        }
+
+        function removeField(eIndex, fIndex) {
+            entities[eIndex].fields.splice(fIndex, 1);
+            renderEntities();
+        }
+
+        function exportConfig() {
+            const domainName = document.getElementById('domainName').value || "MyDomain";
+            
+            // Map Logic to match C# Model
+            const exportData = {
+                DomainName: domainName,
+                Entities: entities.map(e => ({
+                    Name: e.name,
+                    Fields: e.fields.map(f => ({
+                        Name: f.name,
+                        Type: f.type,
+                        IsPrimaryKey: f.isPrimaryKey
+                    }))
+                }))
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "domain.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        // Initialize with default
+        addEntity();
+    </script>
+</body>
+</html>

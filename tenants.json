@@ -1,0 +1,24 @@
+[
+    {
+        "TenantId": "GoldCorp",
+        "Name": "Gold Corp International",
+        "Rules": [
+            {
+                "Name": "DiscountRule",
+                "Condition": "Balance > 1000",
+                "Action": "ApplyDiscount(10%)"
+            }
+        ]
+    },
+    {
+        "TenantId": "StartUpInc",
+        "Name": "Startup Inc.",
+        "Rules": [
+            {
+                "Name": "LowBalanceAlert",
+                "Condition": "Balance < 100",
+                "Action": "SendAlert"
+            }
+        ]
+    }
+]

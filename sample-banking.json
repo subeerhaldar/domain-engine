@@ -1,0 +1,64 @@
+{
+    "DomainName": "Banking",
+    "Entities": [
+        {
+            "Name": "Account",
+            "Fields": [
+                {
+                    "Name": "AccountId",
+                    "Type": "Guid",
+                    "IsPrimaryKey": true
+                },
+                {
+                    "Name": "AccountNumber",
+                    "Type": "String",
+                    "MaxLength": 20
+                },
+                {
+                    "Name": "OwnerName",
+                    "Type": "String",
+                    "MaxLength": 100
+                },
+                {
+                    "Name": "Balance",
+                    "Type": "Decimal"
+                },
+                {
+                    "Name": "IsActive",
+                    "Type": "Bool"
+                },
+                {
+                    "Name": "CreatedAt",
+                    "Type": "DateTime"
+                }
+            ]
+        },
+        {
+            "Name": "Transaction",
+            "Fields": [
+                {
+                    "Name": "TransactionId",
+                    "Type": "Guid",
+                    "IsPrimaryKey": true
+                },
+                {
+                    "Name": "AccountId",
+                    "Type": "Guid"
+                },
+                {
+                    "Name": "Amount",
+                    "Type": "Decimal"
+                },
+                {
+                    "Name": "Type",
+                    "Type": "String",
+                    "MaxLength": 10
+                },
+                {
+                    "Name": "Timestamp",
+                    "Type": "DateTime"
+                }
+            ]
+        }
+    ]
+}
